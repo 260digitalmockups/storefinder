@@ -194,7 +194,7 @@ export default function ScoutPage() {
             Tabla CRM
           </button>
           <button type="button" onClick={() => setViewMode('SAVED')} className={`sf-btn ${viewMode === 'SAVED' ? 'sf-btn-primary' : 'sf-btn-secondary'}`}>
-            Guardados ({leads.filter((l) => l.favorite).length})
+            Favoritos ({leads.filter((l) => l.favorite).length})
           </button>
           <button type="button" onClick={() => setViewMode('CHARTS')} className={`sf-btn ${viewMode === 'CHARTS' ? 'sf-btn-primary' : 'sf-btn-secondary'}`}>
             Gráficos 3D
