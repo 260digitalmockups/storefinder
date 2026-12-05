@@ -46,6 +46,38 @@ async function lookupApifyGoogleMaps(lead: VendorLead): Promise<{ website?: stri
   }
 }
 
+async function lookupApifyInstagramBio(lead: VendorLead): Promise<string> {
+  const token = await getBestApifyKey();
+  if (!token) return '';
+  const query = lead.instagram
+    ? lead.instagram.replace(/^https?:\/\/(?:www\.)?instagram\.com\//i, '').replace(/\/.*$/, '').replace(/^@/, '')
+    : `${lead.businessName} ${lead.city}`.trim();
+  if (!query) return '';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const res = await fetch(
+      `https://api.apify.com/v2/acts/easy_scraper~instagram-profiles-finder/run-sync-get-dataset-items?token=${token}&timeout=8`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          keywords: [query],
+          maxProfilesPerKeyword: 1,
+        }),
+        signal: controller.signal,
+      }
+    );
+    if (!res.ok) return '';
+    const items = (await res.json()) as Array<{ externalUrl?: string; website?: string }>;
+    return items?.[0]?.externalUrl || items?.[0]?.website || '';
+  } catch {
+    return '';
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function lookupGooglePlacesWebsite(lead: VendorLead): Promise<string> {
   const apiKey = process.env.GOOGLE_PLACES_API_KEY;
   if (!apiKey) return '';
@@ -101,6 +133,15 @@ export async function enrichLead(lead: VendorLead): Promise<VendorLead> {
         websiteUrl: apifyData.website || lead.websiteUrl,
         websiteStatus: apifyData.website ? 'HAS_WEBSITE' : lead.websiteStatus,
         phone: lead.phone || apifyData.phone || '',
+        enriched: true,
+      };
+    }
+    const igBioWeb = await lookupApifyInstagramBio(lead);
+    if (igBioWeb) {
+      return {
+        ...lead,
+        websiteUrl: igBioWeb,
+        websiteStatus: 'HAS_WEBSITE',
         enriched: true,
       };
     }
