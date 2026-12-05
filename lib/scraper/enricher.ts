@@ -78,6 +78,38 @@ async function lookupApifyInstagramBio(lead: VendorLead): Promise<string> {
   }
 }
 
+async function lookupApifyFacebookBio(lead: VendorLead): Promise<string> {
+  if (!lead.facebook) return '';
+  const token = await getBestApifyKey();
+  if (!token) return '';
+  const fbUrl = lead.facebook.startsWith('http')
+    ? lead.facebook
+    : `https://www.facebook.com/${lead.facebook.replace(/^@/, '')}`;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const res = await fetch(
+      `https://api.apify.com/v2/acts/apify~facebook-pages-scraper/run-sync-get-dataset-items?token=${token}&timeout=8`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          startUrls: [{ url: fbUrl }],
+          maxPosts: 0,
+        }),
+        signal: controller.signal,
+      }
+    );
+    if (!res.ok) return '';
+    const items = (await res.json()) as Array<{ website?: string; websites?: string[] }>;
+    return items?.[0]?.website || items?.[0]?.websites?.[0] || '';
+  } catch {
+    return '';
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function lookupGooglePlacesWebsite(lead: VendorLead): Promise<string> {
   const apiKey = process.env.GOOGLE_PLACES_API_KEY;
   if (!apiKey) return '';
@@ -141,6 +173,15 @@ export async function enrichLead(lead: VendorLead): Promise<VendorLead> {
       return {
         ...lead,
         websiteUrl: igBioWeb,
+        websiteStatus: 'HAS_WEBSITE',
+        enriched: true,
+      };
+    }
+    const fbBioWeb = await lookupApifyFacebookBio(lead);
+    if (fbBioWeb) {
+      return {
+        ...lead,
+        websiteUrl: fbBioWeb,
         websiteStatus: 'HAS_WEBSITE',
         enriched: true,
       };

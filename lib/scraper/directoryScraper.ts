@@ -1,3 +1,4 @@
+import { getBestApifyKey } from '@/lib/apifyRotation';
 import type { ScoutSource, VendorLead } from './types';
 import { classifyWebsite } from './usda';
 
@@ -126,9 +127,79 @@ export async function scrapeMarketVendors(params: {
   }
 
   if (leads.length === 0) {
+    const token = await getBestApifyKey();
+    if (token) {
+      try {
+        const apifyRes = await fetch(
+          `https://api.apify.com/v2/acts/apify~web-scraper/run-sync-get-dataset-items?token=${token}&timeout=8`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              startUrls: [{ url: targetUrl }],
+              maxPagesPerCrawl: 1,
+              pageFunction: `async function pageFunction(context) {
+                const { jQuery: $ } = context;
+                const items = [];
+                $('[class*="vendor"],[class*="merchant"],[class*="booth"],[class*="stall"],[class*="listing"]').each((_, el) => {
+                  const name = $(el).find('h1,h2,h3,h4,strong,a').first().text().trim();
+                  if (name && name.length > 1) {
+                    const links = $(el).find('a').map((__, a) => $(a).attr('href')).get();
+                    items.push({ name, links });
+                  }
+                });
+                return items;
+              }`,
+            }),
+          }
+        );
+        if (apifyRes.ok) {
+          const apifyItems = (await apifyRes.json()) as Array<{ name?: string; links?: string[] }>;
+          for (const item of apifyItems) {
+            if (!item.name || seenNames.has(item.name.toLowerCase())) continue;
+            seenNames.add(item.name.toLowerCase());
+            const links = item.links || [];
+            const instagram = links.find((l) => l.toLowerCase().includes('instagram.com')) || '';
+            const facebook = links.find((l) => l.toLowerCase().includes('facebook.com')) || '';
+            const externalWeb =
+              links.find(
+                (l) =>
+                  l.startsWith('http') &&
+                  !l.includes('managemymarket.com') &&
+                  !l.includes('marketspread.com') &&
+                  !l.includes('instagram.com') &&
+                  !l.includes('facebook.com')
+              ) || '';
+            const rawWeb = externalWeb || instagram || facebook;
+            const websiteStatus = classifyWebsite(rawWeb);
+            leads.push({
+              id: `apify-vendor-${leads.length + 1}`,
+              businessName: item.name,
+              marketName,
+              city: params.city || '',
+              state: params.state || '',
+              category: '',
+              websiteStatus,
+              websiteUrl: websiteStatus === 'HAS_WEBSITE' ? externalWeb : '',
+              instagram,
+              facebook,
+              email: '',
+              phone: '',
+              source: params.source,
+              sourceUrl: targetUrl,
+            });
+          }
+        }
+      } catch {
+        // Fallback silencioso
+      }
+    }
+  }
+
+  if (leads.length === 0) {
     return {
       ok: false,
-      error: `Se descargó ${targetUrl}, pero no se detectaron bloques de vendedores con estructura estándar. Puede requerir renderizado JavaScript (SPA) o selectores específicos.`,
+      error: `Se descargó ${targetUrl}, pero no se detectaron bloques de vendedores con estructura estándar.`,
     };
   }
 
