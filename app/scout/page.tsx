@@ -371,7 +371,7 @@ export default function ScoutPage() {
                         {l.websiteStatus}
                       </span>
                     </td>
-                    <td style={{ fontSize: '0.8rem', display: 'grid', gap: 4 }}>
+                    <td style={{ fontSize: '0.8rem', display: 'grid', gap: 4, wordBreak: 'break-word', maxWidth: 260 }}>
                       {l.websiteUrl && (
                         <div>
                           <strong>Web: </strong>
@@ -413,7 +413,7 @@ export default function ScoutPage() {
                         No interesado
                       </label>
                     </td>
-                    <td style={{ minWidth: 200, paddingRight: 16 }}>
+                    <td style={{ width: 150, minWidth: 140, maxWidth: 160 }}>
                       <textarea
                         defaultValue={l.notes || ''}
                         placeholder="Agregar nota..."
@@ -424,7 +424,7 @@ export default function ScoutPage() {
                           }
                         }}
                         className="sf-input"
-                        style={{ padding: '8px 10px', fontSize: '0.8rem', minHeight: 72, resize: 'vertical' }}
+                        style={{ padding: '6px 8px', fontSize: '0.78rem', minHeight: 72, width: '100%', resize: 'vertical' }}
                       />
                     </td>
                   </tr>
