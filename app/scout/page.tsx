@@ -18,6 +18,8 @@ export default function ScoutPage() {
   const [statusFilter, setStatusFilter] = useState<'ALL' | WebsiteStatus>('ALL');
   const [contactFilter, setContactFilter] = useState<'ALL' | 'HAS_IG' | 'HAS_FB' | 'HAS_EMAIL' | 'HAS_PHONE'>('ALL');
   const [locationFilter, setLocationFilter] = useState('');
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 25;
 
   useEffect(() => {
     let active = true;
@@ -90,6 +92,13 @@ export default function ScoutPage() {
       return true;
     });
   }, [leads, statusFilter, contactFilter, locationFilter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredLeads.length / PAGE_SIZE));
+  const paginatedLeads = useMemo(() => {
+    const safePage = Math.min(page, totalPages);
+    const start = (safePage - 1) * PAGE_SIZE;
+    return filteredLeads.slice(start, start + PAGE_SIZE);
+  }, [filteredLeads, page, totalPages]);
 
   const stats = useMemo(() => {
     const none = leads.filter((l) => l.websiteStatus === 'NONE').length;
