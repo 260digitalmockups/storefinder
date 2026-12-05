@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import UsaMap from '@/components/UsaMap';
 import type { VendorLead, WebsiteStatus } from '@/lib/scraper/types';
 
 type ViewMode = 'TABLE' | 'CHARTS' | 'MAP';
@@ -266,30 +267,19 @@ export default function ScoutPage() {
 
       {viewMode === 'MAP' && (
         <div className="sf-card" style={{ boxShadow: '0 14px 30px rgba(15,23,42,0.08)' }}>
-          <h3 style={{ fontSize: '1.1rem', fontWeight: 700, marginBottom: 16 }}>Mapa de Oportunidades por Estado (USA)</h3>
-          <div className="sf-form-grid">
-            {byState.map((item) => (
-              <div
-                key={item.state}
-                onClick={() => {
-                  setLocationFilter(item.state === 'N/A' ? '' : item.state);
-                  setViewMode('TABLE');
-                }}
-                style={{
-                  cursor: 'pointer',
-                  padding: 16,
-                  borderRadius: 12,
-                  border: '1px solid var(--sf-border)',
-                  background: 'linear-gradient(145deg, #ffffff, #f1f5f9)',
-                  boxShadow: '0 6px 14px rgba(15,23,42,0.05)',
-                }}
-              >
-                <div style={{ fontSize: '1.25rem', fontWeight: 800, color: 'var(--sf-primary)' }}>{item.state}</div>
-                <div style={{ fontSize: '0.85rem', marginTop: 4 }}>{item.total} negocios</div>
-                <div style={{ fontSize: '0.75rem', color: 'var(--sf-text-muted)' }}>{item.noWeb} sin website</div>
-              </div>
-            ))}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
+            <h3 style={{ fontSize: '1.1rem', fontWeight: 700, margin: 0 }}>Mapa Geográfico de Oportunidades (USA)</h3>
+            <span style={{ fontSize: '0.78rem', color: 'var(--sf-text-muted)' }}>
+              Formato: Total (Sin Website) • Haz clic en un estado para filtrar
+            </span>
           </div>
+          <UsaMap
+            byState={byState}
+            onSelectState={(st) => {
+              setLocationFilter(st === 'N/A' ? '' : st);
+              setViewMode('TABLE');
+            }}
+          />
         </div>
       )}
 
