@@ -20,18 +20,46 @@ export default function ScoutPage() {
   const [zip, setZip] = useState('');
   const [marketUrl, setMarketUrl] = useState('');
   const [loading, setLoading] = useState(false);
+  const [extractingUrl, setExtractingUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [missingConfig, setMissingConfig] = useState<string[]>([]);
   const [markets, setMarkets] = useState<MarketRecord[]>([]);
   const [leads, setLeads] = useState<VendorLead[]>([]);
+
+  // Filtros por columna
+  const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | WebsiteStatus>('ALL');
+  const [contactFilter, setContactFilter] = useState<'ALL' | 'HAS_IG' | 'HAS_FB' | 'HAS_EMAIL' | 'HAS_PHONE'>('ALL');
+  const [locationFilter, setLocationFilter] = useState('');
 
   const selectedSource = SOURCES.find((s) => s.value === source);
 
   const filteredLeads = useMemo(() => {
-    if (statusFilter === 'ALL') return leads;
-    return leads.filter((l) => l.websiteStatus === statusFilter);
-  }, [leads, statusFilter]);
+    return leads.filter((l) => {
+      if (statusFilter !== 'ALL' && l.websiteStatus !== statusFilter) return false;
+      if (contactFilter === 'HAS_IG' && !l.instagram) return false;
+      if (contactFilter === 'HAS_FB' && !l.facebook) return false;
+      if (contactFilter === 'HAS_EMAIL' && !l.email) return false;
+      if (contactFilter === 'HAS_PHONE' && !l.phone) return false;
+      if (locationFilter.trim()) {
+        const loc = `${l.city} ${l.state}`.toLowerCase();
+        if (!loc.includes(locationFilter.toLowerCase().trim())) return false;
+      }
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase().trim();
+        const hay = `${l.businessName} ${l.marketName} ${l.category} ${l.email} ${l.instagram}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }, [leads, statusFilter, contactFilter, locationFilter, searchQuery]);
+
+  const stats = useMemo(() => {
+    const noWeb = leads.filter((l) => l.websiteStatus === 'NONE' || l.websiteStatus === 'SOCIAL_ONLY' || l.websiteStatus === 'LINKTREE_ONLY').length;
+    const withIg = leads.filter((l) => Boolean(l.instagram)).length;
+    const withEmail = leads.filter((l) => Boolean(l.email)).length;
+    return { total: leads.length, noWeb, withIg, withEmail };
+  }, [leads]);
 
   async function handleScout(e: React.FormEvent) {
     e.preventDefault();
@@ -55,16 +83,48 @@ export default function ScoutPage() {
       if (!data.ok) {
         setError(data.error || 'Error desconocido al ejecutar el scraping.');
         setMissingConfig(data.missingConfig || []);
-        setMarkets([]);
-        setLeads([]);
       } else {
-        setMarkets(data.markets || []);
-        setLeads(data.leads || []);
+        if (data.markets) setMarkets(data.markets);
+        if (data.leads) setLeads(data.leads);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error de red al conectar con /api/scout');
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function extractVendorsFromMarket(m: MarketRecord) {
+    if (!m.website) return;
+    setExtractingUrl(m.website);
+    setError(null);
+    const detectedSource: ScoutSource = m.website.includes('managemymarket.com')
+      ? 'MANAGEMYMARKET'
+      : m.website.includes('marketspread.com')
+        ? 'MARKETSPREAD'
+        : 'CUSTOM_URL';
+
+    try {
+      const res = await fetch('/api/scout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          source: detectedSource,
+          marketUrl: m.website,
+          city: m.city,
+          state: m.state,
+        }),
+      });
+      const data = (await res.json()) as ScoutResponse;
+      if (!data.ok) {
+        setError(data.error || `No se pudieron extraer vendedores de ${m.website}`);
+      } else if (data.leads && data.leads.length > 0) {
+        setLeads((prev) => [...prev, ...data.leads!]);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Error de red al extraer vendedores');
+    } finally {
+      setExtractingUrl(null);
     }
   }
 
@@ -191,23 +251,9 @@ export default function ScoutPage() {
           </button>
 
           {filteredLeads.length > 0 && (
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as 'ALL' | WebsiteStatus)}
-                className="sf-select"
-                style={{ width: 'auto' }}
-              >
-                <option value="ALL">Todos ({leads.length})</option>
-                <option value="NONE">Sin Website</option>
-                <option value="SOCIAL_ONLY">Solo Redes Sociales</option>
-                <option value="LINKTREE_ONLY">Solo Linktree</option>
-                <option value="HAS_WEBSITE">Con Website</option>
-              </select>
-              <button type="button" onClick={exportCsv} className="sf-btn sf-btn-secondary">
-                Exportar CSV ({filteredLeads.length})
-              </button>
-            </div>
+            <button type="button" onClick={exportCsv} className="sf-btn sf-btn-secondary">
+              Exportar CSV ({filteredLeads.length})
+            </button>
           )}
         </div>
       </form>
@@ -236,6 +282,7 @@ export default function ScoutPage() {
                   <th>Mercado</th>
                   <th>Ciudad / Estado</th>
                   <th>Website</th>
+                  <th>Acción</th>
                 </tr>
               </thead>
               <tbody>
@@ -245,11 +292,29 @@ export default function ScoutPage() {
                     <td>{[m.city, m.state, m.zip].filter(Boolean).join(', ')}</td>
                     <td>
                       {m.website ? (
-                        <a href={m.website} target="_blank" rel="noreferrer" style={{ color: 'var(--sf-primary)', textDecoration: 'underline' }}>
+                        <a
+                          href={m.website}
+                          target="_blank"
+                          rel="noreferrer"
+                          style={{ color: 'var(--sf-primary)', textDecoration: 'underline' }}
+                        >
                           {m.website}
                         </a>
                       ) : (
                         <span style={{ color: 'var(--sf-text-muted)' }}>Sin URL</span>
+                      )}
+                    </td>
+                    <td>
+                      {m.website && (
+                        <button
+                          type="button"
+                          disabled={extractingUrl === m.website}
+                          onClick={() => extractVendorsFromMarket(m)}
+                          className="sf-btn sf-btn-secondary"
+                          style={{ padding: '6px 12px', fontSize: '0.8rem' }}
+                        >
+                          {extractingUrl === m.website ? 'Extrayendo...' : 'Extraer Vendors'}
+                        </button>
                       )}
                     </td>
                   </tr>
@@ -260,11 +325,84 @@ export default function ScoutPage() {
         </section>
       )}
 
-      {filteredLeads.length > 0 && (
+      {leads.length > 0 && (
         <section style={{ marginTop: 32 }}>
-          <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: 12 }}>
-            Leads de Negocios ({filteredLeads.length})
-          </h2>
+          <div className="sf-form-grid" style={{ marginBottom: 16 }}>
+            <div className="sf-card" style={{ padding: 16 }}>
+              <div className="sf-label">Total Leads</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 800 }}>{stats.total}</div>
+            </div>
+            <div className="sf-card" style={{ padding: 16 }}>
+              <div className="sf-label">Sin Website Propia</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--sf-primary)' }}>{stats.noWeb}</div>
+            </div>
+            <div className="sf-card" style={{ padding: 16 }}>
+              <div className="sf-label">Con Instagram</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 800 }}>{stats.withIg}</div>
+            </div>
+            <div className="sf-card" style={{ padding: 16 }}>
+              <div className="sf-label">Con Email</div>
+              <div style={{ fontSize: '1.5rem', fontWeight: 800 }}>{stats.withEmail}</div>
+            </div>
+          </div>
+
+          <div className="sf-card" style={{ padding: 16, marginBottom: 16 }}>
+            <div className="sf-form-grid" style={{ marginBottom: 0 }}>
+              <div>
+                <label className="sf-label">Buscar (Negocio / Mercado)</label>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Filtrar por texto..."
+                  className="sf-input"
+                />
+              </div>
+              <div>
+                <label className="sf-label">Filtrar por Ubicación</label>
+                <input
+                  type="text"
+                  value={locationFilter}
+                  onChange={(e) => setLocationFilter(e.target.value)}
+                  placeholder="Ciudad o Estado..."
+                  className="sf-input"
+                />
+              </div>
+              <div>
+                <label className="sf-label">Estado Website</label>
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value as 'ALL' | WebsiteStatus)}
+                  className="sf-select"
+                >
+                  <option value="ALL">Todos ({leads.length})</option>
+                  <option value="NONE">Sin Website</option>
+                  <option value="SOCIAL_ONLY">Solo Redes Sociales</option>
+                  <option value="LINKTREE_ONLY">Solo Linktree</option>
+                  <option value="HAS_WEBSITE">Con Website</option>
+                </select>
+              </div>
+              <div>
+                <label className="sf-label">Canal de Contacto</label>
+                <select
+                  value={contactFilter}
+                  onChange={(e) =>
+                    setContactFilter(
+                      e.target.value as 'ALL' | 'HAS_IG' | 'HAS_FB' | 'HAS_EMAIL' | 'HAS_PHONE'
+                    )
+                  }
+                  className="sf-select"
+                >
+                  <option value="ALL">Cualquier contacto</option>
+                  <option value="HAS_IG">Con Instagram</option>
+                  <option value="HAS_FB">Con Facebook</option>
+                  <option value="HAS_EMAIL">Con Email</option>
+                  <option value="HAS_PHONE">Con Teléfono</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
           <div className="sf-table-wrap">
             <table className="sf-table">
               <thead>
@@ -272,7 +410,8 @@ export default function ScoutPage() {
                   <th>Negocio</th>
                   <th>Mercado / Ubicación</th>
                   <th>Estado Web</th>
-                  <th>Redes / Contacto</th>
+                  <th>Redes Sociales</th>
+                  <th>Email / Teléfono</th>
                 </tr>
               </thead>
               <tbody>
@@ -293,8 +432,10 @@ export default function ScoutPage() {
                     <td style={{ fontSize: '0.8rem' }}>
                       {l.instagram && <div>IG: {l.instagram}</div>}
                       {l.facebook && <div>FB: {l.facebook}</div>}
-                      {l.email && <div>Email: {l.email}</div>}
-                      {l.phone && <div>Tel: {l.phone}</div>}
+                    </td>
+                    <td style={{ fontSize: '0.8rem' }}>
+                      {l.email && <div>{l.email}</div>}
+                      {l.phone && <div>{l.phone}</div>}
                     </td>
                   </tr>
                 ))}
