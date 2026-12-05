@@ -194,22 +194,6 @@ export default function ScoutPage() {
         </div>
       )}
 
-      {leads.length > 0 && (
-        <div className="sf-ticker-wrap" aria-label="Lugares descubiertos recientemente">
-          <div className="sf-ticker-track">
-            {[...leads.slice(0, 15), ...leads.slice(0, 15)].map((l, idx) => (
-              <span key={`${l.id}-${idx}`} className="sf-ticker-pill">
-                <strong style={{ color: '#34d399' }}>{l.businessName}</strong>
-                <span style={{ opacity: 0.8 }}>{[l.city, l.state].filter(Boolean).join(', ')}</span>
-                <span style={{ fontSize: '0.7rem', padding: '2px 8px', borderRadius: 999, background: 'rgba(52,211,153,0.2)', color: '#d1fae5' }}>
-                  {l.websiteStatus}
-                </span>
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
-
       <div className="sf-form-grid" style={{ marginBottom: 20 }}>
         <div className="sf-card" style={{ padding: 18, boxShadow: '0 10px 25px rgba(5,150,105,0.08)' }}>
           <div className="sf-label">Total Leads</div>
