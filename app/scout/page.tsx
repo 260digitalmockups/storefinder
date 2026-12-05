@@ -290,7 +290,7 @@ export default function ScoutPage() {
       {viewMode === 'TABLE' && (
         <>
           <div className="sf-card" style={{ padding: 16, marginBottom: 16 }}>
-            <div className="sf-form-grid" style={{ marginBottom: 0 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 12 }}>
               <div>
                 <label className="sf-label">Buscar (Negocio / Notas)</label>
                 <input type="text" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Filtrar por texto..." className="sf-input" />
