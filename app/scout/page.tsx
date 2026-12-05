@@ -104,10 +104,11 @@ export default function ScoutPage() {
     const none = leads.filter((l) => l.websiteStatus === 'NONE').length;
     const social = leads.filter((l) => l.websiteStatus === 'SOCIAL_ONLY').length;
     const linktree = leads.filter((l) => l.websiteStatus === 'LINKTREE_ONLY').length;
+    const broken = leads.filter((l) => l.websiteStatus === 'BROKEN_WEBSITE').length;
     const hasWeb = leads.filter((l) => l.websiteStatus === 'HAS_WEBSITE').length;
     const contacted = leads.filter((l) => l.contacted).length;
     const withIg = leads.filter((l) => Boolean(l.instagram)).length;
-    return { total: leads.length, noWeb: none + social + linktree, none, social, linktree, hasWeb, contacted, withIg };
+    return { total: leads.length, noWeb: none + social + linktree + broken, none, social, linktree, broken, hasWeb, contacted, withIg };
   }, [leads]);
 
   const byState = useMemo(() => {
@@ -315,6 +316,7 @@ export default function ScoutPage() {
                 <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'ALL' | WebsiteStatus)} className="sf-select">
                   <option value="ALL">Todos ({leads.length})</option>
                   <option value="NONE">Sin Website</option>
+                  <option value="BROKEN_WEBSITE">Web Caída / Rota</option>
                   <option value="SOCIAL_ONLY">Solo Redes Sociales</option>
                   <option value="LINKTREE_ONLY">Solo Linktree</option>
                   <option value="HAS_WEBSITE">Con Website</option>

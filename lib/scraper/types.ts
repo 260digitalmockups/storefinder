@@ -2,6 +2,7 @@ export type WebsiteStatus =
   | 'NONE'
   | 'SOCIAL_ONLY'
   | 'LINKTREE_ONLY'
+  | 'BROKEN_WEBSITE'
   | 'HAS_WEBSITE';
 
 export type ScoutSource =

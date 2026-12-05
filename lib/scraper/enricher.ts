@@ -81,7 +81,7 @@ export async function enrichLead(lead: VendorLead): Promise<VendorLead> {
     });
 
     if (!res.ok) {
-      return { ...lead, enriched: true };
+      return { ...lead, websiteStatus: 'BROKEN_WEBSITE', enriched: true };
     }
 
     const html = await res.text();
@@ -101,7 +101,7 @@ export async function enrichLead(lead: VendorLead): Promise<VendorLead> {
       enriched: true,
     };
   } catch {
-    return { ...lead, enriched: true };
+    return { ...lead, websiteStatus: 'BROKEN_WEBSITE', enriched: true };
   } finally {
     clearTimeout(timer);
   }
