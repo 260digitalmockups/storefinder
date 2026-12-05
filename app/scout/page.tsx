@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import UsaMap from '@/components/UsaMap';
 import type { VendorLead, WebsiteStatus } from '@/lib/scraper/types';
 
-type ViewMode = 'TABLE' | 'CHARTS' | 'MAP';
+type ViewMode = 'TABLE' | 'SAVED' | 'CHARTS' | 'MAP';
 
 function inferBusinessType(l: VendorLead): string {
   const text = `${l.businessName} ${l.description || ''} ${l.category || ''}`.toLowerCase();
@@ -87,6 +87,7 @@ export default function ScoutPage() {
 
   const filteredLeads = useMemo(() => {
     return leads.filter((l) => {
+      if (viewMode === 'SAVED' && !l.favorite) return false;
       if (typeFilter !== 'ALL' && inferBusinessType(l) !== typeFilter) return false;
       if (statusFilter !== 'ALL' && l.websiteStatus !== statusFilter) return false;
       if (contactFilter === 'HAS_IG' && !l.instagram) return false;
@@ -191,6 +192,9 @@ export default function ScoutPage() {
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <button type="button" onClick={() => setViewMode('TABLE')} className={`sf-btn ${viewMode === 'TABLE' ? 'sf-btn-primary' : 'sf-btn-secondary'}`}>
             Tabla CRM
+          </button>
+          <button type="button" onClick={() => setViewMode('SAVED')} className={`sf-btn ${viewMode === 'SAVED' ? 'sf-btn-primary' : 'sf-btn-secondary'}`}>
+            Guardados ({leads.filter((l) => l.favorite).length})
           </button>
           <button type="button" onClick={() => setViewMode('CHARTS')} className={`sf-btn ${viewMode === 'CHARTS' ? 'sf-btn-primary' : 'sf-btn-secondary'}`}>
             Gráficos 3D
@@ -305,7 +309,7 @@ export default function ScoutPage() {
         </div>
       )}
 
-      {viewMode === 'TABLE' && (
+      {(viewMode === 'TABLE' || viewMode === 'SAVED') && (
         <>
           <div className="sf-card" style={{ padding: 16, marginBottom: 16 }}>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 12 }}>
@@ -429,9 +433,13 @@ export default function ScoutPage() {
                         <input type="checkbox" checked={Boolean(l.closedBusiness)} onChange={(e) => saveCrmField(l, { closedBusiness: e.target.checked })} />
                         No existe
                       </label>
-                      <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
                         <input type="checkbox" checked={Boolean(l.notInterested)} onChange={(e) => saveCrmField(l, { notInterested: e.target.checked })} />
                         No interesado
+                      </label>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <input type="checkbox" checked={Boolean(l.favorite)} onChange={(e) => saveCrmField(l, { favorite: e.target.checked })} />
+                        Favorito
                       </label>
                     </td>
                     <td style={{ width: 150, minWidth: 140, maxWidth: 160 }}>

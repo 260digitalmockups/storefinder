@@ -46,6 +46,7 @@ export interface VendorLead {
   contacted?: boolean;
   closedBusiness?: boolean;
   notInterested?: boolean;
+  favorite?: boolean;
 }
 
 export interface ScoutRequest {
