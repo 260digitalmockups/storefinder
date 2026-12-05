@@ -366,7 +366,7 @@ export default function ScoutPage() {
                 </tr>
               </thead>
               <tbody>
-                {filteredLeads.map((l) => (
+                {paginatedLeads.map((l) => (
                   <tr key={`${l.id}-${l.businessName}`}>
                     <td style={{ fontWeight: 600 }}>{l.businessName}</td>
                     <td>
@@ -441,6 +441,34 @@ export default function ScoutPage() {
               </tbody>
             </table>
           </div>
+
+          {totalPages > 1 && (
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 16, flexWrap: 'wrap', gap: 12 }}>
+              <span style={{ fontSize: '0.85rem', color: 'var(--sf-text-muted)' }}>
+                Página {Math.min(page, totalPages)} de {totalPages} ({filteredLeads.length} resultados)
+              </span>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button
+                  type="button"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="sf-btn sf-btn-secondary"
+                  style={{ padding: '6px 14px', fontSize: '0.85rem' }}
+                >
+                  Anterior
+                </button>
+                <button
+                  type="button"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  className="sf-btn sf-btn-secondary"
+                  style={{ padding: '6px 14px', fontSize: '0.85rem' }}
+                >
+                  Siguiente
+                </button>
+              </div>
+            </div>
+          )}
         </>
       )}
     </div>
