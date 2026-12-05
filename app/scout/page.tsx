@@ -341,7 +341,7 @@ export default function ScoutPage() {
             <table className="sf-table">
               <thead>
                 <tr>
-                  <th>Negocio</th>
+                  <th style={{ width: '18%', maxWidth: 220 }}>Negocio</th>
                   <th>Mercado / Ubicación</th>
                   <th style={{ display: 'none' }}>Estado Web</th>
                   <th>Contacto</th>
@@ -352,7 +352,7 @@ export default function ScoutPage() {
               <tbody>
                 {paginatedLeads.map((l) => (
                   <tr key={`${l.id}-${l.businessName}`}>
-                    <td style={{ fontWeight: 600 }}>
+                    <td style={{ fontWeight: 600, maxWidth: 220 }}>
                       <div>{l.businessName}</div>
                       {l.description && (
                         <div style={{ fontSize: '0.74rem', fontWeight: 400, color: 'var(--sf-text-muted)', marginTop: 4 }}>
