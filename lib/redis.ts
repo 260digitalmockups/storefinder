@@ -43,6 +43,21 @@ export async function saveLeadsBatch(leads: VendorLead[]): Promise<number> {
   return leads.length;
 }
 
+export function getLeadKey(lead: VendorLead): string {
+  return `${lead.source}:${lead.businessName.toLowerCase().trim()}:${lead.city.toLowerCase().trim()}`;
+}
+
+/**
+ * Actualiza los campos CRM de un lead en 1 solo comando HSET.
+ */
+export async function updateLeadCrm(
+  lead: VendorLead
+): Promise<boolean> {
+  if (!isRedisConfigured()) return false;
+  await redisCommand<number>(['HSET', LEADS_HASH_KEY, getLeadKey(lead), JSON.stringify(lead)]);
+  return true;
+}
+
 /**
  * Lee todos los leads almacenados en 1 solo comando HGETALL.
  */

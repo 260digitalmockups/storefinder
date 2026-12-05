@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getAllLeads, isRedisConfigured, saveLeadsBatch } from '@/lib/redis';
+import { getAllLeads, isRedisConfigured, saveLeadsBatch, updateLeadCrm } from '@/lib/redis';
 import { scrapeMarketVendors } from '@/lib/scraper/directoryScraper';
 import type { ScoutRequest, ScoutResponse } from '@/lib/scraper/types';
 import { fetchUsdaDirectory } from '@/lib/scraper/usda';
@@ -82,6 +82,22 @@ export async function POST(req: Request) {
         source: 'USDA_FARMERS_MARKET',
         error: err instanceof Error ? err.message : 'Error interno en /api/scout',
       },
+      { status: 500 }
+    );
+  }
+}
+
+export async function PATCH(req: Request) {
+  try {
+    const body = (await req.json()) as { lead?: import('@/lib/scraper/types').VendorLead };
+    if (!body?.lead) {
+      return NextResponse.json({ ok: false, error: 'Falta el objeto lead.' }, { status: 400 });
+    }
+    const saved = await updateLeadCrm(body.lead);
+    return NextResponse.json({ ok: true, saved });
+  } catch (err) {
+    return NextResponse.json(
+      { ok: false, error: err instanceof Error ? err.message : 'Error actualizando CRM en Redis' },
       { status: 500 }
     );
   }

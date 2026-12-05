@@ -39,6 +39,10 @@ export interface VendorLead {
   phone: string;
   source: ScoutSource;
   sourceUrl: string;
+  notes?: string;
+  contacted?: boolean;
+  closedBusiness?: boolean;
+  notInterested?: boolean;
 }
 
 export interface ScoutRequest {
