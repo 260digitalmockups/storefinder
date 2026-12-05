@@ -1,7 +1,23 @@
 import { NextResponse } from 'next/server';
+import { getAllLeads, isRedisConfigured, saveLeadsBatch } from '@/lib/redis';
 import { scrapeMarketVendors } from '@/lib/scraper/directoryScraper';
 import type { ScoutRequest, ScoutResponse } from '@/lib/scraper/types';
 import { fetchUsdaDirectory } from '@/lib/scraper/usda';
+
+export async function GET() {
+  try {
+    if (!isRedisConfigured()) {
+      return NextResponse.json({ ok: true, leads: [], redisConfigured: false });
+    }
+    const leads = await getAllLeads();
+    return NextResponse.json({ ok: true, leads, redisConfigured: true });
+  } catch (err) {
+    return NextResponse.json(
+      { ok: false, error: err instanceof Error ? err.message : 'Error leyendo Redis' },
+      { status: 500 }
+    );
+  }
+}
 
 export async function POST(req: Request) {
   try {
@@ -22,6 +38,9 @@ export async function POST(req: Request) {
       source === 'USDA_AGRITOURISM'
     ) {
       const result = await fetchUsdaDirectory({ source, city, state, zip });
+      if (result.ok && result.leads && result.leads.length > 0) {
+        await saveLeadsBatch(result.leads);
+      }
       return NextResponse.json<ScoutResponse>({
         ok: result.ok,
         source,
@@ -45,6 +64,10 @@ export async function POST(req: Request) {
       city,
       state,
     });
+
+    if (scrapeResult.ok && scrapeResult.leads && scrapeResult.leads.length > 0) {
+      await saveLeadsBatch(scrapeResult.leads);
+    }
 
     return NextResponse.json<ScoutResponse>({
       ok: scrapeResult.ok,
