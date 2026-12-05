@@ -368,7 +368,14 @@ export default function ScoutPage() {
               <tbody>
                 {paginatedLeads.map((l) => (
                   <tr key={`${l.id}-${l.businessName}`}>
-                    <td style={{ fontWeight: 600 }}>{l.businessName}</td>
+                    <td style={{ fontWeight: 600 }}>
+                      <div>{l.businessName}</div>
+                      {l.description && (
+                        <div style={{ fontSize: '0.74rem', fontWeight: 400, color: 'var(--sf-text-muted)', marginTop: 4 }}>
+                          {l.description}
+                        </div>
+                      )}
+                    </td>
                     <td>
                       <div>{l.marketName}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--sf-text-muted)' }}>

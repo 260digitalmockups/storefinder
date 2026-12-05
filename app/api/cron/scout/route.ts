@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAllLeads, isRedisConfigured, saveLeadsBatch } from '@/lib/redis';
 import { scrapeMarketVendors } from '@/lib/scraper/directoryScraper';
+import { enrichLead } from '@/lib/scraper/enricher';
 import type { ScoutSource, VendorLead } from '@/lib/scraper/types';
 import { fetchUsdaDirectory } from '@/lib/scraper/usda';
 
@@ -52,27 +53,39 @@ export async function GET() {
         })
       );
 
-      if (extractedLeads.length > 0 && isRedisConfigured()) {
-        added = await saveLeadsBatch(extractedLeads);
-      } else {
-        added = extractedLeads.length;
+      if (extractedLeads.length > 0) {
+        const enriched = await Promise.all(extractedLeads.slice(0, 8).map(enrichLead));
+        if (isRedisConfigured()) {
+          added = await saveLeadsBatch(enriched);
+        } else {
+          added = enriched.length;
+        }
       }
     } else if (result.ok && result.leads && result.leads.length > 0) {
+      const enriched = await Promise.all(result.leads.slice(0, 8).map(enrichLead));
       if (isRedisConfigured()) {
-        added = await saveLeadsBatch(result.leads);
+        added = await saveLeadsBatch(enriched);
       } else {
-        added = result.leads.length;
+        added = enriched.length;
       }
     }
 
-    const allLeads = isRedisConfigured() ? await getAllLeads() : result.leads || [];
+    let allLeads = isRedisConfigured() ? await getAllLeads() : result.leads || [];
+    const pendingOld = allLeads.filter((l) => !l.enriched).slice(0, 5);
+    if (pendingOld.length > 0 && isRedisConfigured()) {
+      const enrichedOld = await Promise.all(pendingOld.map(enrichLead));
+      await saveLeadsBatch(enrichedOld);
+      allLeads = await getAllLeads();
+    }
+
+    const readyLeads = allLeads.filter((l) => l.enriched);
 
     return NextResponse.json({
       ok: result.ok,
       scanned: { state, source },
       added,
-      totalLeads: allLeads.length,
-      leads: allLeads,
+      totalLeads: readyLeads.length,
+      leads: readyLeads,
       error: result.error,
     });
   } catch (err) {

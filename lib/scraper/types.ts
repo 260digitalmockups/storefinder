@@ -39,6 +39,8 @@ export interface VendorLead {
   phone: string;
   source: ScoutSource;
   sourceUrl: string;
+  description?: string;
+  enriched?: boolean;
   notes?: string;
   contacted?: boolean;
   closedBusiness?: boolean;
