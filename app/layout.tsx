@@ -27,8 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                     <stop offset="100%" stopColor="#FDE047" />
                   </linearGradient>
                 </defs>
-                <rect width="48" height="48" rx="14" fill="url(#sfProBg)" />
-                <ellipse cx="24" cy="25" rx="19" ry="6.5" transform="rotate(-22 24 25)" stroke="#34D399" strokeWidth="1.5" strokeDasharray="4 2.5" opacity="0.85" />
+                <ellipse cx="24" cy="25" rx="19" ry="6.5" transform="rotate(-22 24 25)" stroke="#059669" strokeWidth="1.8" strokeDasharray="4 2.5" opacity="0.9" />
                 <ellipse cx="24" cy="25" rx="17" ry="5.5" transform="rotate(18 24 25)" stroke="#A78BFA" strokeWidth="1.2" opacity="0.6" />
                 <path d="M24 7L34 17.5L24 40L14 17.5L24 7Z" fill="url(#sfProPin)" stroke="#FFFFFF" strokeWidth="1.5" strokeLinejoin="round" />
                 <path d="M24 7L24 40M14 17.5H34" stroke="#0F172A" strokeWidth="1.2" opacity="0.35" />
