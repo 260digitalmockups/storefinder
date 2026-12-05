@@ -1,6 +1,10 @@
 import type { Metadata } from 'next';
+import { Plus_Jakarta_Sans, Space_Grotesk } from 'next/font/google';
 import Link from 'next/link';
 import './globals.css';
+
+const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-body' });
+const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-display' });
 
 export const metadata: Metadata = {
   title: { default: 'StoreFinder', template: '%s — StoreFinder' },
@@ -9,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es" className={`${jakarta.variable} ${spaceGrotesk.variable}`}>
       <body>
         <header className="sf-header">
           <nav className="sf-nav">
