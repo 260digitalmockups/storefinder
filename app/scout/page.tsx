@@ -307,6 +307,17 @@ export default function ScoutPage() {
                 <input type="text" value={locationFilter} onChange={(e) => setLocationFilter(e.target.value)} placeholder="Ciudad o Estado..." className="sf-input" />
               </div>
               <div>
+                <label className="sf-label">Tipo de Negocio</label>
+                <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="sf-select">
+                  <option value="ALL">Todos los tipos</option>
+                  {businessTypes.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
                 <label className="sf-label">Estado Website</label>
                 <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'ALL' | WebsiteStatus)} className="sf-select">
                   <option value="ALL">Todos ({leads.length})</option>
