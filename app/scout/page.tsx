@@ -56,7 +56,7 @@ export default function ScoutPage() {
     };
 
     runTick();
-    const timer = setInterval(runTick, 15000);
+    const timer = setInterval(runTick, 30000);
     return () => {
       active = false;
       clearInterval(timer);

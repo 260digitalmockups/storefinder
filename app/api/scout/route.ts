@@ -9,7 +9,8 @@ export async function GET() {
     if (!isRedisConfigured()) {
       return NextResponse.json({ ok: true, leads: [], redisConfigured: false });
     }
-    const leads = await getAllLeads();
+    const allLeads = await getAllLeads();
+    const leads = allLeads.filter((l) => l.enriched);
     return NextResponse.json({ ok: true, leads, redisConfigured: true });
   } catch (err) {
     return NextResponse.json(
