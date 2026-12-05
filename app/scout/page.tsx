@@ -64,7 +64,7 @@ export default function ScoutPage() {
   const businessTypes = useMemo(() => {
     const set = new Set<string>();
     for (const l of leads) {
-      const t = (l.category || l.marketName || '').trim();
+      const t = (l.marketName || l.category || '').trim();
       if (t) set.add(t);
     }
     return Array.from(set).sort();
@@ -72,7 +72,7 @@ export default function ScoutPage() {
 
   const filteredLeads = useMemo(() => {
     return leads.filter((l) => {
-      if (typeFilter !== 'ALL' && (l.category || l.marketName || '').trim() !== typeFilter) return false;
+      if (typeFilter !== 'ALL' && (l.marketName || l.category || '').trim() !== typeFilter) return false;
       if (statusFilter !== 'ALL' && l.websiteStatus !== statusFilter) return false;
       if (contactFilter === 'HAS_IG' && !l.instagram) return false;
       if (contactFilter === 'HAS_FB' && !l.facebook) return false;
@@ -413,18 +413,18 @@ export default function ScoutPage() {
                         No interesado
                       </label>
                     </td>
-                    <td style={{ minWidth: 180 }}>
-                      <input
-                        type="text"
+                    <td style={{ minWidth: 200, paddingRight: 16 }}>
+                      <textarea
                         defaultValue={l.notes || ''}
                         placeholder="Agregar nota..."
+                        rows={3}
                         onBlur={(e) => {
                           if (e.target.value !== (l.notes || '')) {
                             saveCrmField(l, { notes: e.target.value });
                           }
                         }}
                         className="sf-input"
-                        style={{ padding: '6px 8px', fontSize: '0.8rem' }}
+                        style={{ padding: '8px 10px', fontSize: '0.8rem', minHeight: 72, resize: 'vertical' }}
                       />
                     </td>
                   </tr>
