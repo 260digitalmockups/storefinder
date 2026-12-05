@@ -206,7 +206,7 @@ a {
   display: flex;
   width: max-content;
   gap: 16px;
-  animation: sfMarquee 32s linear infinite;
+  animation: sfMarquee 120s linear infinite;
 }
 
 .sf-ticker-track:hover {
