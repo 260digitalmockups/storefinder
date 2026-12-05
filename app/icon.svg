@@ -1,19 +1,24 @@
-<svg width="256" height="256" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="256" height="256" rx="56" fill="url(#bgGradient)"/>
-  <rect x="8" y="8" width="240" height="240" rx="48" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
-  <circle cx="128" cy="128" r="54" fill="url(#accentGradient)" filter="url(#glow)"/>
-  <path d="M100 128L120 148L158 108" stroke="white" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
   <defs>
-    <linearGradient id="bgGradient" x1="0" y1="0" x2="256" y2="256" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#1E293B"/>
-      <stop offset="1" stop-color="#0F172A"/>
+    <linearGradient id="sfWackyBg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="50%" stop-color="#7C3AED" />
+      <stop offset="100%" stop-color="#EC4899" />
     </linearGradient>
-    <linearGradient id="accentGradient" x1="74" y1="74" x2="182" y2="182" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#6366F1"/>
-      <stop offset="1" stop-color="#4F46E5"/>
+    <linearGradient id="sfWackyPin" x1="12" y1="8" x2="36" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047" />
+      <stop offset="100%" stop-color="#34D399" />
     </linearGradient>
-    <filter id="glow" x="64" y="64" width="128" height="128" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
-      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#6366F1" flood-opacity="0.45"/>
-    </filter>
   </defs>
+  <rect width="48" height="48" rx="14" fill="url(#sfWackyBg)" />
+  <ellipse cx="24" cy="25" rx="18" ry="7" transform="rotate(-18 24 25)" stroke="#FDE047" stroke-width="1.8" stroke-dasharray="3 2" />
+  <path d="M24 7C17 7 12 12.2 12 19C12 28 24 40 24 40C24 40 36 28 36 19C36 12.2 31 7 24 7Z" fill="url(#sfWackyPin)" stroke="#0F172A" stroke-width="2" />
+  <circle cx="19.5" cy="18" r="3.6" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5" />
+  <circle cx="28.5" cy="16.5" r="4.4" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5" />
+  <circle cx="20.3" cy="18.3" r="1.4" fill="#0F172A" />
+  <circle cx="27.5" cy="17.2" r="1.7" fill="#EC4899" />
+  <path d="M18 24.5C20.5 27.5 27.5 27 30 23.5" stroke="#0F172A" stroke-width="2" stroke-linecap="round" />
+  <path d="M9 11L12 14M39 10L35 13M8 34L12 31M40 35L36 31" stroke="#FDE047" stroke-width="2" stroke-linecap="round" />
+  <circle cx="10" cy="22" r="1.6" fill="#34D399" />
+  <circle cx="39" cy="22" r="1.8" fill="#FDE047" />
 </svg>
