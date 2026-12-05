@@ -38,7 +38,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="sf-footer">
           <div className="sf-footer-inner">
             <span className="sf-brand">StoreFinder</span>
-            <span className="sf-footer-note">USA Farmers Markets Lead Intelligence</span>
           </div>
         </footer>
       </body>
