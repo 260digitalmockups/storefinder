@@ -13,6 +13,35 @@ function extractFirstMatch(text: string, regex: RegExp): string {
   return m ? m[0].trim() : '';
 }
 
+async function lookupGooglePlacesWebsite(lead: VendorLead): Promise<string> {
+  const apiKey = process.env.GOOGLE_PLACES_API_KEY;
+  if (!apiKey) return '';
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2500);
+  try {
+    const res = await fetch('https://places.googleapis.com/v1/places:searchText', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Goog-Api-Key': apiKey,
+        'X-Goog-FieldMask': 'places.websiteUri',
+      },
+      body: JSON.stringify({
+        textQuery: `${lead.businessName} ${lead.city} ${lead.state}`.trim(),
+        maxResultCount: 1,
+      }),
+      signal: controller.signal,
+    });
+    if (!res.ok) return '';
+    const data = (await res.json()) as { places?: Array<{ websiteUri?: string }> };
+    return data.places?.[0]?.websiteUri || '';
+  } catch {
+    return '';
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function enrichLead(lead: VendorLead): Promise<VendorLead> {
   if (lead.enriched) return lead;
 
@@ -23,6 +52,15 @@ export async function enrichLead(lead: VendorLead): Promise<VendorLead> {
     : '';
 
   if (!targetUrl) {
+    const gmapsWeb = await lookupGooglePlacesWebsite(lead);
+    if (gmapsWeb) {
+      return {
+        ...lead,
+        websiteUrl: gmapsWeb,
+        websiteStatus: 'HAS_WEBSITE',
+        enriched: true,
+      };
+    }
     return {
       ...lead,
       enriched: true,
