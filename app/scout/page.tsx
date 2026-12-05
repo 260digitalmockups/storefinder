@@ -343,7 +343,7 @@ export default function ScoutPage() {
                 <tr>
                   <th>Negocio</th>
                   <th>Mercado / Ubicación</th>
-                  <th>Estado Web</th>
+                  <th style={{ display: 'none' }}>Estado Web</th>
                   <th>Contacto</th>
                   <th>Estado CRM</th>
                   <th>Notas de Venta</th>
@@ -366,7 +366,7 @@ export default function ScoutPage() {
                         {[l.city, l.state].filter(Boolean).join(', ')}
                       </div>
                     </td>
-                    <td>
+                    <td style={{ display: 'none' }}>
                       <span className="sf-badge" style={{ marginBottom: 0 }}>
                         {l.websiteStatus}
                       </span>
