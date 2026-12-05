@@ -10,6 +10,31 @@ const USDA_ENDPOINTS: Record<
   USDA_AGRITOURISM: 'https://www.usdalocalfoodportal.com/api/agritourism/',
 };
 
+const FREE_EMAIL_DOMAINS = new Set([
+  'gmail.com', 'yahoo.com', 'ymail.com', 'aol.com', 'hotmail.com', 'outlook.com',
+  'live.com', 'icloud.com', 'me.com', 'att.net', 'bellsouth.net', 'prodigy.net',
+  'comcast.net', 'verizon.net', 'earthlink.net', 'sbcglobal.net', 'cox.net', 'msn.com',
+]);
+
+async function validateWebsiteUrl(domain: string): Promise<string | null> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 2500);
+  try {
+    const url = `https://${domain}`;
+    const res = await fetch(url, {
+      method: 'HEAD',
+      redirect: 'follow',
+      signal: controller.signal,
+    });
+    if (res.ok) return url;
+    return null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export function classifyWebsite(url?: string | null): WebsiteStatus {
   if (!url || !url.trim()) return 'NONE';
   const lower = url.toLowerCase().trim();
@@ -94,26 +119,42 @@ export async function fetchUsdaDirectory(params: {
     return { ok: true, markets };
   }
 
-  const leads: VendorLead[] = rows.map((row, idx) => {
-    const rawWeb = row.media_website || '';
-    const status = classifyWebsite(rawWeb);
-    return {
-      id: row.listing_id || `usda-lead-${idx}`,
-      businessName: row.listing_name || '',
-      marketName: params.source.replace('USDA_', '').replace('_', ' '),
-      city: row.location_city || params.city || '',
-      state: row.location_state || params.state || '',
-      category: row.listing_type || 'Local Producer',
-      websiteStatus: status,
-      websiteUrl: status === 'HAS_WEBSITE' ? rawWeb : '',
-      instagram: row.media_instagram || (rawWeb.includes('instagram.com') ? rawWeb : ''),
-      facebook: row.media_facebook || (rawWeb.includes('facebook.com') ? rawWeb : ''),
-      email: row.contact_email || '',
-      phone: row.contact_phone || '',
-      source: params.source as ScoutSource,
-      sourceUrl: url,
-    };
-  });
+  const leads: VendorLead[] = await Promise.all(
+    rows.map(async (row, idx) => {
+      const rawWeb = row.media_website || '';
+      let status = classifyWebsite(rawWeb);
+      let websiteUrl = status === 'HAS_WEBSITE' ? rawWeb : '';
+      const email = row.contact_email || '';
+
+      if (status === 'NONE' && email.includes('@')) {
+        const domain = email.split('@')[1]?.toLowerCase().trim();
+        if (domain && !FREE_EMAIL_DOMAINS.has(domain)) {
+          const validUrl = await validateWebsiteUrl(domain);
+          if (validUrl) {
+            websiteUrl = validUrl;
+            status = 'HAS_WEBSITE';
+          }
+        }
+      }
+
+      return {
+        id: row.listing_id || `usda-lead-${idx}`,
+        businessName: row.listing_name || '',
+        marketName: params.source.replace('USDA_', '').replace('_', ' '),
+        city: row.location_city || params.city || '',
+        state: row.location_state || params.state || '',
+        category: row.listing_type || 'Local Producer',
+        websiteStatus: status,
+        websiteUrl,
+        instagram: row.media_instagram || (rawWeb.includes('instagram.com') ? rawWeb : ''),
+        facebook: row.media_facebook || (rawWeb.includes('facebook.com') ? rawWeb : ''),
+        email,
+        phone: row.contact_phone || '',
+        source: params.source as ScoutSource,
+        sourceUrl: url,
+      };
+    })
+  );
 
   return { ok: true, leads };
 }

@@ -371,11 +371,32 @@ export default function ScoutPage() {
                         {l.websiteStatus}
                       </span>
                     </td>
-                    <td style={{ fontSize: '0.8rem' }}>
-                      {l.instagram && <div>IG: {l.instagram}</div>}
-                      {l.facebook && <div>FB: {l.facebook}</div>}
-                      {l.email && <div>{l.email}</div>}
-                      {l.phone && <div>{l.phone}</div>}
+                    <td style={{ fontSize: '0.8rem', display: 'grid', gap: 4 }}>
+                      {l.websiteUrl && (
+                        <a href={l.websiteUrl.startsWith('http') ? l.websiteUrl : `https://${l.websiteUrl}`} target="_blank" rel="noreferrer" style={{ color: 'var(--sf-primary)', textDecoration: 'underline' }}>
+                          Web: {l.websiteUrl}
+                        </a>
+                      )}
+                      {l.instagram && (
+                        <a href={l.instagram.startsWith('http') ? l.instagram : `https://instagram.com/${l.instagram.replace(/^@/, '')}`} target="_blank" rel="noreferrer" style={{ color: 'var(--sf-primary)', textDecoration: 'underline' }}>
+                          IG: {l.instagram}
+                        </a>
+                      )}
+                      {l.facebook && (
+                        <a href={l.facebook.startsWith('http') ? l.facebook : `https://facebook.com/${l.facebook}`} target="_blank" rel="noreferrer" style={{ color: 'var(--sf-primary)', textDecoration: 'underline' }}>
+                          FB: {l.facebook}
+                        </a>
+                      )}
+                      {l.email && (
+                        <a href={`mailto:${l.email}`} style={{ color: 'var(--sf-text)', textDecoration: 'underline' }}>
+                          {l.email}
+                        </a>
+                      )}
+                      {l.phone && (
+                        <a href={`tel:${l.phone}`} style={{ color: 'var(--sf-text-muted)' }}>
+                          {l.phone}
+                        </a>
+                      )}
                     </td>
                     <td style={{ fontSize: '0.78rem', whiteSpace: 'nowrap' }}>
                       <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
