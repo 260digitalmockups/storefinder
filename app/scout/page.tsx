@@ -14,6 +14,7 @@ export default function ScoutPage() {
 
   // Filtros por columna
   const [searchQuery, setSearchQuery] = useState('');
+  const [typeFilter, setTypeFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState<'ALL' | WebsiteStatus>('ALL');
   const [contactFilter, setContactFilter] = useState<'ALL' | 'HAS_IG' | 'HAS_FB' | 'HAS_EMAIL' | 'HAS_PHONE'>('ALL');
   const [locationFilter, setLocationFilter] = useState('');
@@ -60,8 +61,18 @@ export default function ScoutPage() {
     };
   }, []);
 
+  const businessTypes = useMemo(() => {
+    const set = new Set<string>();
+    for (const l of leads) {
+      const t = (l.category || l.marketName || '').trim();
+      if (t) set.add(t);
+    }
+    return Array.from(set).sort();
+  }, [leads]);
+
   const filteredLeads = useMemo(() => {
     return leads.filter((l) => {
+      if (typeFilter !== 'ALL' && (l.category || l.marketName || '').trim() !== typeFilter) return false;
       if (statusFilter !== 'ALL' && l.websiteStatus !== statusFilter) return false;
       if (contactFilter === 'HAS_IG' && !l.instagram) return false;
       if (contactFilter === 'HAS_FB' && !l.facebook) return false;
