@@ -6,6 +6,20 @@ import type { VendorLead, WebsiteStatus } from '@/lib/scraper/types';
 
 type ViewMode = 'TABLE' | 'CHARTS' | 'MAP';
 
+function inferBusinessType(l: VendorLead): string {
+  const text = `${l.businessName} ${l.description || ''} ${l.category || ''}`.toLowerCase();
+  if (/(bakery|bread|cake|pie|cookie|chocolate|candy|taco|food|kitchen|catering|coffee|tea|jam|honey|sauce|salsa|tortilla|tamale|vietnam|bbq|cheese|dairy|ice cream|pastry)/.test(text)) {
+    return 'Comida / Repostería';
+  }
+  if (/(craft|wood|art|candle|soap|pottery|leather|jewelry|textile|flower|floral|lavender|herb|nursery)/.test(text)) {
+    return 'Artesanías / Makers';
+  }
+  if (l.source === 'USDA_CSA') return 'CSA';
+  if (l.source === 'USDA_AGRITOURISM') return 'Agritourism';
+  if (l.source === 'USDA_ON_FARM') return 'Granja / Productor';
+  return 'Mercado / Vendors';
+}
+
 export default function ScoutPage() {
   const [leads, setLeads] = useState<VendorLead[]>([]);
   const [viewMode, setViewMode] = useState<ViewMode>('TABLE');
@@ -66,15 +80,14 @@ export default function ScoutPage() {
   const businessTypes = useMemo(() => {
     const set = new Set<string>();
     for (const l of leads) {
-      const t = (l.marketName || l.category || '').trim();
-      if (t) set.add(t);
+      set.add(inferBusinessType(l));
     }
     return Array.from(set).sort();
   }, [leads]);
 
   const filteredLeads = useMemo(() => {
     return leads.filter((l) => {
-      if (typeFilter !== 'ALL' && (l.marketName || l.category || '').trim() !== typeFilter) return false;
+      if (typeFilter !== 'ALL' && inferBusinessType(l) !== typeFilter) return false;
       if (statusFilter !== 'ALL' && l.websiteStatus !== statusFilter) return false;
       if (contactFilter === 'HAS_IG' && !l.instagram) return false;
       if (contactFilter === 'HAS_FB' && !l.facebook) return false;
