@@ -106,6 +106,10 @@ export default function ScoutPage() {
     });
   }, [leads, statusFilter, contactFilter, locationFilter, searchQuery]);
 
+  useEffect(() => {
+    setPage(1);
+  }, [typeFilter, statusFilter, contactFilter, locationFilter, searchQuery]);
+
   const totalPages = Math.max(1, Math.ceil(filteredLeads.length / PAGE_SIZE));
   const paginatedLeads = useMemo(() => {
     const safePage = Math.min(page, totalPages);
