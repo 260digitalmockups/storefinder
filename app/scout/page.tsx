@@ -371,33 +371,35 @@ export default function ScoutPage() {
                         {l.websiteStatus}
                       </span>
                     </td>
-                    <td style={{ fontSize: '0.8rem', display: 'grid', gap: 4, wordBreak: 'break-word', maxWidth: 260 }}>
-                      {l.websiteUrl && (
-                        <div>
-                          <strong>Web: </strong>
-                          <a href={l.websiteUrl.startsWith('http') ? l.websiteUrl : `https://${l.websiteUrl}`} target="_blank" rel="noreferrer" style={{ color: 'var(--sf-primary)', textDecoration: 'underline' }}>
-                            {l.websiteUrl}
-                          </a>
-                        </div>
-                      )}
-                      {l.instagram && (
-                        <div>
-                          <strong>IG: </strong>
-                          <a href={l.instagram.startsWith('http') ? l.instagram : `https://instagram.com/${l.instagram.replace(/^@/, '')}`} target="_blank" rel="noreferrer" style={{ color: 'var(--sf-primary)', textDecoration: 'underline' }}>
-                            {l.instagram}
-                          </a>
-                        </div>
-                      )}
-                      {l.facebook && (
-                        <div>
-                          <strong>FB: </strong>
-                          <a href={l.facebook.startsWith('http') ? l.facebook : `https://facebook.com/${l.facebook}`} target="_blank" rel="noreferrer" style={{ color: 'var(--sf-primary)', textDecoration: 'underline' }}>
-                            {l.facebook}
-                          </a>
-                        </div>
-                      )}
-                      {l.email && <div>{l.email}</div>}
-                      {l.phone && <div style={{ color: 'var(--sf-text-muted)' }}>{l.phone}</div>}
+                    <td style={{ fontSize: '0.8rem', wordBreak: 'break-word', maxWidth: 260 }}>
+                      <div style={{ display: 'grid', gap: 4 }}>
+                        {l.websiteUrl && (
+                          <div>
+                            <strong>Web: </strong>
+                            <a href={l.websiteUrl.startsWith('http') ? l.websiteUrl : `https://${l.websiteUrl}`} target="_blank" rel="noreferrer" style={{ color: 'var(--sf-primary)', textDecoration: 'underline' }}>
+                              {l.websiteUrl}
+                            </a>
+                          </div>
+                        )}
+                        {l.instagram && (
+                          <div>
+                            <strong>IG: </strong>
+                            <a href={l.instagram.startsWith('http') ? l.instagram : `https://instagram.com/${l.instagram.replace(/^@/, '')}`} target="_blank" rel="noreferrer" style={{ color: 'var(--sf-primary)', textDecoration: 'underline' }}>
+                              {l.instagram}
+                            </a>
+                          </div>
+                        )}
+                        {l.facebook && (
+                          <div>
+                            <strong>FB: </strong>
+                            <a href={l.facebook.startsWith('http') ? l.facebook : `https://facebook.com/${l.facebook}`} target="_blank" rel="noreferrer" style={{ color: 'var(--sf-primary)', textDecoration: 'underline' }}>
+                              {l.facebook}
+                            </a>
+                          </div>
+                        )}
+                        {l.email && <div>{l.email}</div>}
+                        {l.phone && <div style={{ color: 'var(--sf-text-muted)' }}>{l.phone}</div>}
+                      </div>
                     </td>
                     <td style={{ fontSize: '0.78rem', whiteSpace: 'nowrap' }}>
                       <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
