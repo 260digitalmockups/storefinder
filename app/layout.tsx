@@ -42,15 +42,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </Link>
             <div className="sf-nav-links">
               <Link href="/" className="sf-nav-link">
-                Inicio
-              </Link>
-              <Link href="/scout" className="sf-nav-link">
                 Scout Engine
               </Link>
             </div>
-            <Link href="/scout" className="sf-btn sf-btn-primary">
-              Abrir Scout
-            </Link>
+            <div style={{ width: 24 }} />
           </nav>
         </header>
 
