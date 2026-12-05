@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getAllLeads, isRedisConfigured, saveLeadsBatch } from '@/lib/redis';
+import { scrapeMarketVendors } from '@/lib/scraper/directoryScraper';
+import type { ScoutSource, VendorLead } from '@/lib/scraper/types';
 import { fetchUsdaDirectory } from '@/lib/scraper/usda';
 
 const US_STATES = [
@@ -8,7 +10,8 @@ const US_STATES = [
   'MA', 'MD', 'NJ', 'SC', 'AL', 'LA', 'KY', 'OK', 'CT', 'IA',
 ];
 
-const AUTO_SOURCES: Array<'USDA_ON_FARM' | 'USDA_CSA' | 'USDA_AGRITOURISM'> = [
+const AUTO_SOURCES: Array<'USDA_FARMERS_MARKET' | 'USDA_ON_FARM' | 'USDA_CSA' | 'USDA_AGRITOURISM'> = [
+  'USDA_FARMERS_MARKET',
   'USDA_ON_FARM',
   'USDA_CSA',
   'USDA_AGRITOURISM',
@@ -16,7 +19,6 @@ const AUTO_SOURCES: Array<'USDA_ON_FARM' | 'USDA_CSA' | 'USDA_AGRITOURISM'> = [
 
 export async function GET() {
   try {
-    // Seleccionar estado y fuente de forma determinista por minuto para no gastar comandos extra de cursor en Redis
     const slot = Math.floor(Date.now() / 15000);
     const totalCombos = US_STATES.length * AUTO_SOURCES.length;
     const idx = slot % totalCombos;
@@ -25,7 +27,37 @@ export async function GET() {
 
     const result = await fetchUsdaDirectory({ source, state });
     let added = 0;
-    if (result.ok && result.leads && result.leads.length > 0) {
+
+    if (source === 'USDA_FARMERS_MARKET' && result.ok && result.markets && result.markets.length > 0) {
+      const marketsWithWeb = result.markets.filter((m) => Boolean(m.website)).slice(0, 3);
+      const extractedLeads: VendorLead[] = [];
+
+      await Promise.all(
+        marketsWithWeb.map(async (m) => {
+          const url = m.website!;
+          const detectedSource: ScoutSource = url.includes('managemymarket.com')
+            ? 'MANAGEMYMARKET'
+            : url.includes('marketspread.com')
+              ? 'MARKETSPREAD'
+              : 'CUSTOM_URL';
+          const res = await scrapeMarketVendors({
+            marketUrl: url,
+            source: detectedSource,
+            city: m.city,
+            state: m.state,
+          });
+          if (res.ok && res.leads) {
+            extractedLeads.push(...res.leads);
+          }
+        })
+      );
+
+      if (extractedLeads.length > 0 && isRedisConfigured()) {
+        added = await saveLeadsBatch(extractedLeads);
+      } else {
+        added = extractedLeads.length;
+      }
+    } else if (result.ok && result.leads && result.leads.length > 0) {
       if (isRedisConfigured()) {
         added = await saveLeadsBatch(result.leads);
       } else {
