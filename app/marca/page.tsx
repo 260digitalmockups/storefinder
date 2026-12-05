@@ -4,69 +4,86 @@ import React from 'react';
 import Link from 'next/link';
 
 const PALETTE = [
-  { name: 'Emerald Primary', hex: '#059669', token: '--color-primary' },
-  { name: 'Emerald Dark', hex: '#047857', token: '--color-primary-dark' },
-  { name: 'Slate Base Light', hex: '#F8FAFC', token: '--color-bg-light' },
-  { name: 'Slate Base Dark', hex: '#020617', token: '--color-bg-dark' },
-  { name: 'Amber Alert', hex: '#D97706', token: '--color-accent' },
+  { name: 'Emerald Primary', hex: '#059669', token: '--sf-primary' },
+  { name: 'Emerald Hover', hex: '#047857', token: '--sf-primary-hover' },
+  { name: 'Emerald Soft', hex: '#D1FAE5', token: '--sf-primary-soft' },
+  { name: 'Slate Base', hex: '#F8FAFC', token: '--sf-bg' },
+  { name: 'Slate Ink', hex: '#0F172A', token: '--sf-text' },
 ];
 
 export default function BrandManualPage() {
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 px-6 py-12">
-      <div className="max-w-5xl mx-auto space-y-10">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-6">
-          <div>
-            <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
-              Manual de Marca
-            </span>
-            <h1 className="text-3xl font-bold mt-2">StoreFinder — Identidad Visual</h1>
+    <div className="sf-container">
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 16,
+          paddingBottom: 24,
+          borderBottom: '1px solid var(--sf-border)',
+          marginBottom: 32,
+        }}
+      >
+        <div>
+          <span className="sf-badge">Manual de Marca</span>
+          <h1 className="sf-h1" style={{ fontSize: '2rem', marginBottom: 0 }}>
+            StoreFinder — Identidad Visual
+          </h1>
+        </div>
+        <div style={{ display: 'flex', gap: 12 }}>
+          <button type="button" onClick={() => window.print()} className="sf-btn sf-btn-primary">
+            Exportar a PDF
+          </button>
+          <Link href="/" className="sf-btn sf-btn-secondary">
+            Volver al Inicio
+          </Link>
+        </div>
+      </div>
+
+      <section style={{ marginBottom: 40 }}>
+        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: 16 }}>Paleta de Colores</h2>
+        <div className="sf-form-grid">
+          {PALETTE.map((c) => (
+            <div key={c.token} className="sf-card" style={{ padding: 16 }}>
+              <div
+                style={{
+                  height: 64,
+                  borderRadius: 8,
+                  border: '1px solid var(--sf-border)',
+                  backgroundColor: c.hex,
+                  marginBottom: 12,
+                }}
+              />
+              <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{c.name}</div>
+              <div style={{ fontFamily: 'monospace', fontSize: '0.8rem', color: 'var(--sf-text-muted)' }}>
+                {c.hex}
+              </div>
+              <div style={{ fontFamily: 'monospace', fontSize: '0.75rem', color: 'var(--sf-text-muted)' }}>
+                {c.token}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2 style={{ fontSize: '1.25rem', fontWeight: 700, marginBottom: 16 }}>Tipografía y Componentes</h2>
+        <div className="sf-card">
+          <span className="sf-badge">Label / Tag</span>
+          <div style={{ fontSize: '1.75rem', fontWeight: 800, marginBottom: 8 }}>
+            Título Principal (Bold / 28px+)
           </div>
-          <div className="flex gap-3 print:hidden">
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold"
-            >
-              Exportar a PDF
-            </button>
-            <Link
-              href="/"
-              className="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-sm font-medium"
-            >
-              Volver al Inicio
-            </Link>
+          <p style={{ color: 'var(--sf-text-muted)', marginBottom: 20 }}>
+            Cuerpo de texto optimizado para lectura rápida de tablas, métricas y flujos de prospección.
+          </p>
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+            <span className="sf-btn sf-btn-primary">Botón Primario</span>
+            <span className="sf-btn sf-btn-secondary">Botón Secundario</span>
           </div>
         </div>
-
-        <section className="space-y-4">
-          <h2 className="text-xl font-bold">Paleta de Colores</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {PALETTE.map((c) => (
-              <div
-                key={c.token}
-                className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2"
-              >
-                <div className="h-16 rounded-lg border border-slate-200 dark:border-slate-700" style={{ backgroundColor: c.hex }} />
-                <div className="font-semibold text-sm">{c.name}</div>
-                <div className="text-xs font-mono text-slate-500">{c.hex}</div>
-                <div className="text-xs font-mono text-slate-400">{c.token}</div>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="space-y-4">
-          <h2 className="text-xl font-bold">Tipografía y Jerarquía</h2>
-          <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-3">
-            <div className="text-xs font-semibold uppercase tracking-wider text-emerald-600">Label / Tag</div>
-            <div className="text-3xl font-bold">Título Principal (Bold / 30px+)</div>
-            <p className="text-base text-slate-600 dark:text-slate-300">
-              Cuerpo de texto optimizado para lectura rápida de tablas, métricas y flujos de prospección.
-            </p>
-          </div>
-        </section>
-      </div>
-    </main>
+      </section>
+    </div>
   );
 }
