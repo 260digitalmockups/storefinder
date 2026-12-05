@@ -1,3 +1,4 @@
+import { getBestApifyKey } from '@/lib/apifyRotation';
 import type { VendorLead } from './types';
 
 function extractMetaDescription(html: string): string {
@@ -11,6 +12,38 @@ function extractMetaDescription(html: string): string {
 function extractFirstMatch(text: string, regex: RegExp): string {
   const m = text.match(regex);
   return m ? m[0].trim() : '';
+}
+
+async function lookupApifyGoogleMaps(lead: VendorLead): Promise<{ website?: string; phone?: string }> {
+  const token = await getBestApifyKey();
+  if (!token) return {};
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
+  try {
+    const res = await fetch(
+      `https://api.apify.com/v2/acts/compass~crawler-google-places/run-sync-get-dataset-items?token=${token}&timeout=8`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          searchStringsArray: [`${lead.businessName} ${lead.city} ${lead.state}`.trim()],
+          maxCrawledPlacesPerSearch: 1,
+          language: 'en',
+        }),
+        signal: controller.signal,
+      }
+    );
+    if (!res.ok) return {};
+    const items = (await res.json()) as Array<{ website?: string; phone?: string }>;
+    return {
+      website: items?.[0]?.website || '',
+      phone: items?.[0]?.phone || '',
+    };
+  } catch {
+    return {};
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function lookupGooglePlacesWebsite(lead: VendorLead): Promise<string> {
@@ -58,6 +91,16 @@ export async function enrichLead(lead: VendorLead): Promise<VendorLead> {
         ...lead,
         websiteUrl: gmapsWeb,
         websiteStatus: 'HAS_WEBSITE',
+        enriched: true,
+      };
+    }
+    const apifyData = await lookupApifyGoogleMaps(lead);
+    if (apifyData.website || apifyData.phone) {
+      return {
+        ...lead,
+        websiteUrl: apifyData.website || lead.websiteUrl,
+        websiteStatus: apifyData.website ? 'HAS_WEBSITE' : lead.websiteStatus,
+        phone: lead.phone || apifyData.phone || '',
         enriched: true,
       };
     }
