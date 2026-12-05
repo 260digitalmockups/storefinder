@@ -373,30 +373,31 @@ export default function ScoutPage() {
                     </td>
                     <td style={{ fontSize: '0.8rem', display: 'grid', gap: 4 }}>
                       {l.websiteUrl && (
-                        <a href={l.websiteUrl.startsWith('http') ? l.websiteUrl : `https://${l.websiteUrl}`} target="_blank" rel="noreferrer" style={{ color: 'var(--sf-primary)', textDecoration: 'underline' }}>
-                          Web: {l.websiteUrl}
-                        </a>
+                        <div>
+                          <strong>Web: </strong>
+                          <a href={l.websiteUrl.startsWith('http') ? l.websiteUrl : `https://${l.websiteUrl}`} target="_blank" rel="noreferrer" style={{ color: 'var(--sf-primary)', textDecoration: 'underline' }}>
+                            {l.websiteUrl}
+                          </a>
+                        </div>
                       )}
                       {l.instagram && (
-                        <a href={l.instagram.startsWith('http') ? l.instagram : `https://instagram.com/${l.instagram.replace(/^@/, '')}`} target="_blank" rel="noreferrer" style={{ color: 'var(--sf-primary)', textDecoration: 'underline' }}>
-                          IG: {l.instagram}
-                        </a>
+                        <div>
+                          <strong>IG: </strong>
+                          <a href={l.instagram.startsWith('http') ? l.instagram : `https://instagram.com/${l.instagram.replace(/^@/, '')}`} target="_blank" rel="noreferrer" style={{ color: 'var(--sf-primary)', textDecoration: 'underline' }}>
+                            {l.instagram}
+                          </a>
+                        </div>
                       )}
                       {l.facebook && (
-                        <a href={l.facebook.startsWith('http') ? l.facebook : `https://facebook.com/${l.facebook}`} target="_blank" rel="noreferrer" style={{ color: 'var(--sf-primary)', textDecoration: 'underline' }}>
-                          FB: {l.facebook}
-                        </a>
+                        <div>
+                          <strong>FB: </strong>
+                          <a href={l.facebook.startsWith('http') ? l.facebook : `https://facebook.com/${l.facebook}`} target="_blank" rel="noreferrer" style={{ color: 'var(--sf-primary)', textDecoration: 'underline' }}>
+                            {l.facebook}
+                          </a>
+                        </div>
                       )}
-                      {l.email && (
-                        <a href={`mailto:${l.email}`} style={{ color: 'var(--sf-text)', textDecoration: 'underline' }}>
-                          {l.email}
-                        </a>
-                      )}
-                      {l.phone && (
-                        <a href={`tel:${l.phone}`} style={{ color: 'var(--sf-text-muted)' }}>
-                          {l.phone}
-                        </a>
-                      )}
+                      {l.email && <div>{l.email}</div>}
+                      {l.phone && <div style={{ color: 'var(--sf-text-muted)' }}>{l.phone}</div>}
                     </td>
                     <td style={{ fontSize: '0.78rem', whiteSpace: 'nowrap' }}>
                       <label style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
