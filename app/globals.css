@@ -38,10 +38,15 @@ a {
 
 .sf-header {
   position: sticky;
-  top: 0;
+  top: 16px;
   z-index: 40;
-  background-color: #eef2f6;
-  border-bottom: 1px solid var(--sf-border);
+  max-width: 1120px;
+  width: calc(100% - 32px);
+  margin: 16px auto 0;
+  background-color: var(--sf-surface);
+  border: 1px solid var(--sf-border);
+  border-radius: 9999px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
 
 .sf-nav {
@@ -241,9 +246,14 @@ a {
 }
 
 .sf-footer {
-  border-top: 1px solid var(--sf-border);
+  max-width: 1120px;
+  width: calc(100% - 32px);
+  margin: 24px auto 16px;
+  border: 1px solid var(--sf-border);
   background-color: var(--sf-surface);
-  padding: 20px 24px;
+  border-radius: 24px;
+  padding: 16px 24px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
 }
 
 .sf-footer-inner {
