@@ -182,6 +182,49 @@ a {
   background-color: var(--sf-surface-muted);
 }
 
+@keyframes sfMarquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.sf-ticker-wrap {
+  overflow: hidden;
+  border-radius: 14px;
+  border: 1px solid var(--sf-border);
+  background: linear-gradient(90deg, #0f172a, #064e3b);
+  color: #f8fafc;
+  padding: 12px 0;
+  margin-bottom: 24px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
+}
+
+.sf-ticker-track {
+  display: flex;
+  width: max-content;
+  gap: 16px;
+  animation: sfMarquee 32s linear infinite;
+}
+
+.sf-ticker-track:hover {
+  animation-play-state: paused;
+}
+
+.sf-ticker-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
 .sf-card {
   background-color: var(--sf-surface);
   border: 1px solid var(--sf-border);
