@@ -30,16 +30,20 @@ async function redisCommand<T = unknown>(args: Array<string | number>): Promise<
 }
 
 /**
- * Guarda un lote completo de leads en 1 solo comando HSET (máxima eficiencia de allowance).
+ * Guarda un lote de leads en chunks de 100 para no superar el límite de 10MB por request en Upstash Free.
  */
 export async function saveLeadsBatch(leads: VendorLead[]): Promise<number> {
   if (!isRedisConfigured() || leads.length === 0) return 0;
-  const args: string[] = ['HSET', LEADS_HASH_KEY];
-  for (const lead of leads) {
-    const key = `${lead.source}:${lead.businessName.toLowerCase().trim()}:${lead.city.toLowerCase().trim()}`;
-    args.push(key, JSON.stringify(lead));
+  const CHUNK_SIZE = 100;
+  for (let i = 0; i < leads.length; i += CHUNK_SIZE) {
+    const chunk = leads.slice(i, i + CHUNK_SIZE);
+    const args: string[] = ['HSET', LEADS_HASH_KEY];
+    for (const lead of chunk) {
+      const key = `${lead.source}:${lead.businessName.toLowerCase().trim()}:${lead.city.toLowerCase().trim()}`;
+      args.push(key, JSON.stringify(lead));
+    }
+    await redisCommand<number>(args);
   }
-  await redisCommand<number>(args);
   return leads.length;
 }
 
@@ -59,19 +63,28 @@ export async function updateLeadCrm(
 }
 
 /**
- * Lee todos los leads almacenados en 1 solo comando HGETALL.
+ * Lee los leads paginados con HSCAN (chunks de 500) para no superar nunca el límite de 10MB de Upstash Free.
  */
 export async function getAllLeads(): Promise<VendorLead[]> {
   if (!isRedisConfigured()) return [];
-  const raw = await redisCommand<string[] | null>(['HGETALL', LEADS_HASH_KEY]);
-  if (!Array.isArray(raw) || raw.length === 0) return [];
   const leads: VendorLead[] = [];
-  for (let i = 1; i < raw.length; i += 2) {
-    try {
-      leads.push(JSON.parse(raw[i]) as VendorLead);
-    } catch {
-      // Ignorar entradas corruptas
+  let cursor = '0';
+  let safety = 0;
+  do {
+    const res = await redisCommand<[string, string[]]>(['HSCAN', LEADS_HASH_KEY, cursor, 'COUNT', 500]);
+    if (!Array.isArray(res) || res.length < 2) break;
+    cursor = res[0];
+    const items = res[1];
+    if (Array.isArray(items)) {
+      for (let i = 1; i < items.length; i += 2) {
+        try {
+          leads.push(JSON.parse(items[i]) as VendorLead);
+        } catch {
+          // Ignorar entradas corruptas
+        }
+      }
     }
-  }
+    safety += 1;
+  } while (cursor !== '0' && safety < 30);
   return leads;
 }
