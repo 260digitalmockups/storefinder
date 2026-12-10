@@ -210,7 +210,7 @@ export default function ScoutPage() {
             Gráficos 3D
           </button>
           <button type="button" onClick={() => setViewMode('MAP')} className={`sf-btn ${viewMode === 'MAP' ? 'sf-btn-primary' : 'sf-btn-secondary'}`}>
-            Mapa USA
+            Mapa {region === 'AR' ? 'Argentina' : 'USA'}
           </button>
           {filteredLeads.length > 0 && (
             <button type="button" onClick={exportCsv} className="sf-btn sf-btn-secondary">
