@@ -1,15 +1,17 @@
 import { NextResponse } from 'next/server';
 import { getAllLeads, isRedisConfigured, saveLeadsBatch, updateLeadCrm } from '@/lib/redis';
 import { scrapeMarketVendors } from '@/lib/scraper/directoryScraper';
-import type { ScoutRequest, ScoutResponse } from '@/lib/scraper/types';
+import type { Region, ScoutRequest, ScoutResponse } from '@/lib/scraper/types';
 import { fetchUsdaDirectory } from '@/lib/scraper/usda';
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
+    const { searchParams } = new URL(req.url);
+    const region: Region = searchParams.get('region') === 'AR' ? 'AR' : 'US';
     if (!isRedisConfigured()) {
       return NextResponse.json({ ok: true, leads: [], redisConfigured: false });
     }
-    const allLeads = await getAllLeads();
+    const allLeads = await getAllLeads(region);
     const leads = allLeads.filter((l) => l.enriched);
     return NextResponse.json({ ok: true, leads, redisConfigured: true });
   } catch (err) {
@@ -90,11 +92,11 @@ export async function POST(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
-    const body = (await req.json()) as { lead?: import('@/lib/scraper/types').VendorLead };
+    const body = (await req.json()) as { lead?: import('@/lib/scraper/types').VendorLead; region?: Region };
     if (!body?.lead) {
       return NextResponse.json({ ok: false, error: 'Falta el objeto lead.' }, { status: 400 });
     }
-    const saved = await updateLeadCrm(body.lead);
+    const saved = await updateLeadCrm(body.lead, body.region === 'AR' ? 'AR' : 'US');
     return NextResponse.json({ ok: true, saved });
   } catch (err) {
     return NextResponse.json(

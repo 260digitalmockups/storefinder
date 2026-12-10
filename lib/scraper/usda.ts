@@ -50,7 +50,9 @@ export function classifyWebsite(url?: string | null): WebsiteStatus {
     lower.includes('instagram.com') ||
     lower.includes('facebook.com') ||
     lower.includes('fb.com') ||
-    lower.includes('tiktok.com')
+    lower.includes('tiktok.com') ||
+    lower.includes('wa.me') ||
+    lower.includes('api.whatsapp.com')
   ) {
     return 'SOCIAL_ONLY';
   }

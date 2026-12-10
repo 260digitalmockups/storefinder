@@ -1,3 +1,5 @@
+export type Region = 'US' | 'AR';
+
 export type WebsiteStatus =
   | 'NONE'
   | 'SOCIAL_ONLY'

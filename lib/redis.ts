@@ -1,8 +1,11 @@
-import type { VendorLead } from './scraper/types';
+import type { Region, VendorLead } from './scraper/types';
 
 const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
-const LEADS_HASH_KEY = 'sf:leads';
+
+function getHashKey(region: Region = 'US'): string {
+  return region === 'AR' ? 'sf:leads:ar' : 'sf:leads';
+}
 
 export function isRedisConfigured(): boolean {
   return Boolean(REDIS_URL && REDIS_TOKEN);
@@ -32,12 +35,13 @@ async function redisCommand<T = unknown>(args: Array<string | number>): Promise<
 /**
  * Guarda un lote de leads en chunks de 100 para no superar el límite de 10MB por request en Upstash Free.
  */
-export async function saveLeadsBatch(leads: VendorLead[]): Promise<number> {
+export async function saveLeadsBatch(leads: VendorLead[], region: Region = 'US'): Promise<number> {
   if (!isRedisConfigured() || leads.length === 0) return 0;
+  const hashKey = getHashKey(region);
   const CHUNK_SIZE = 100;
   for (let i = 0; i < leads.length; i += CHUNK_SIZE) {
     const chunk = leads.slice(i, i + CHUNK_SIZE);
-    const args: string[] = ['HSET', LEADS_HASH_KEY];
+    const args: string[] = ['HSET', hashKey];
     for (const lead of chunk) {
       const key = `${lead.source}:${lead.businessName.toLowerCase().trim()}:${lead.city.toLowerCase().trim()}`;
       args.push(key, JSON.stringify(lead));
@@ -55,23 +59,25 @@ export function getLeadKey(lead: VendorLead): string {
  * Actualiza los campos CRM de un lead en 1 solo comando HSET.
  */
 export async function updateLeadCrm(
-  lead: VendorLead
+  lead: VendorLead,
+  region: Region = 'US'
 ): Promise<boolean> {
   if (!isRedisConfigured()) return false;
-  await redisCommand<number>(['HSET', LEADS_HASH_KEY, getLeadKey(lead), JSON.stringify(lead)]);
+  await redisCommand<number>(['HSET', getHashKey(region), getLeadKey(lead), JSON.stringify(lead)]);
   return true;
 }
 
 /**
  * Lee los leads paginados con HSCAN (chunks de 500) para no superar nunca el límite de 10MB de Upstash Free.
  */
-export async function getAllLeads(): Promise<VendorLead[]> {
+export async function getAllLeads(region: Region = 'US'): Promise<VendorLead[]> {
   if (!isRedisConfigured()) return [];
+  const hashKey = getHashKey(region);
   const leads: VendorLead[] = [];
   let cursor = '0';
   let safety = 0;
   do {
-    const res = await redisCommand<[string, string[]]>(['HSCAN', LEADS_HASH_KEY, cursor, 'COUNT', 500]);
+    const res = await redisCommand<[string, string[]]>(['HSCAN', hashKey, cursor, 'COUNT', 500]);
     if (!Array.isArray(res) || res.length < 2) break;
     cursor = res[0];
     const items = res[1];

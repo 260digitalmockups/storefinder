@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
+import ArgentinaMap from '@/components/ArgentinaMap';
 import UsaMap from '@/components/UsaMap';
-import type { VendorLead, WebsiteStatus } from '@/lib/scraper/types';
+import type { Region, VendorLead, WebsiteStatus } from '@/lib/scraper/types';
 
 type ViewMode = 'TABLE' | 'SAVED' | 'CHARTS' | 'MAP';
 
@@ -21,6 +22,7 @@ function inferBusinessType(l: VendorLead): string {
 }
 
 export default function ScoutPage() {
+  const [region, setRegion] = useState<Region>('US');
   const [leads, setLeads] = useState<VendorLead[]>([]);
   const [viewMode, setViewMode] = useState<ViewMode>('TABLE');
   const [statusText, setStatusText] = useState('Conectando con base de datos...');
@@ -148,7 +150,7 @@ export default function ScoutPage() {
       await fetch('/api/scout', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lead: updated }),
+        body: JSON.stringify({ lead: updated, region }),
       });
     } catch {
       // Silencioso
@@ -186,10 +188,16 @@ export default function ScoutPage() {
         <div>
           <span className="sf-badge">{statusText}</span>
           <h1 className="sf-h1" style={{ fontSize: '2rem', marginBottom: 0 }}>
-            Base de Datos de Negocios (USA)
+            Base de Datos de Negocios ({region === 'AR' ? 'Argentina' : 'USA'})
           </h1>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <button type="button" onClick={() => setRegion('US')} className={`sf-btn ${region === 'US' ? 'sf-btn-primary' : 'sf-btn-secondary'}`}>
+            USA
+          </button>
+          <button type="button" onClick={() => setRegion('AR')} className={`sf-btn ${region === 'AR' ? 'sf-btn-primary' : 'sf-btn-secondary'}`}>
+            Argentina
+          </button>
           <button type="button" onClick={() => setViewMode('TABLE')} className={`sf-btn ${viewMode === 'TABLE' ? 'sf-btn-primary' : 'sf-btn-secondary'}`}>
             Tabla CRM
           </button>
@@ -299,13 +307,23 @@ export default function ScoutPage() {
               Formato: Total (Sin Website) • Haz clic en un estado para filtrar
             </span>
           </div>
-          <UsaMap
-            byState={byState}
-            onSelectState={(st) => {
-              setLocationFilter(st === 'N/A' ? '' : st);
-              setViewMode('TABLE');
-            }}
-          />
+          {region === 'AR' ? (
+            <ArgentinaMap
+              byState={byState}
+              onSelectState={(st) => {
+                setLocationFilter(st === 'N/A' ? '' : st);
+                setViewMode('TABLE');
+              }}
+            />
+          ) : (
+            <UsaMap
+              byState={byState}
+              onSelectState={(st) => {
+                setLocationFilter(st === 'N/A' ? '' : st);
+                setViewMode('TABLE');
+              }}
+            />
+          )}
         </div>
       )}
 

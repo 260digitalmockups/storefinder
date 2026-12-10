@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
 import { getAllLeads, isRedisConfigured, saveLeadsBatch } from '@/lib/redis';
+import { scoutArgentinaBatch } from '@/lib/scraper/argentina';
 import { scrapeMarketVendors } from '@/lib/scraper/directoryScraper';
 import { enrichLead } from '@/lib/scraper/enricher';
-import type { ScoutSource, VendorLead } from '@/lib/scraper/types';
+import type { Region, ScoutSource, VendorLead } from '@/lib/scraper/types';
 import { fetchUsdaDirectory } from '@/lib/scraper/usda';
 
 const US_STATES = [
@@ -18,9 +19,35 @@ const AUTO_SOURCES: Array<'USDA_FARMERS_MARKET' | 'USDA_ON_FARM' | 'USDA_CSA' | 
   'USDA_AGRITOURISM',
 ];
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const slot = Math.floor(Date.now() / 15000);
+    const { searchParams } = new URL(req.url);
+    const region: Region = searchParams.get('region') === 'AR' ? 'AR' : 'US';
+    const slot = Math.floor(Date.now() / 30000);
+
+    if (region === 'AR') {
+      const arResult = await scoutArgentinaBatch(slot);
+      let added = 0;
+      if (arResult.ok && arResult.leads.length > 0) {
+        const enriched = await Promise.all(arResult.leads.slice(0, 6).map(enrichLead));
+        if (isRedisConfigured()) {
+          added = await saveLeadsBatch(enriched, 'AR');
+        } else {
+          added = enriched.length;
+        }
+      }
+      const allLeads = isRedisConfigured() ? await getAllLeads('AR') : arResult.leads;
+      const readyLeads = allLeads.filter((l) => l.enriched);
+      return NextResponse.json({
+        ok: arResult.ok,
+        scanned: arResult.scanned,
+        added,
+        totalLeads: readyLeads.length,
+        leads: readyLeads,
+        error: arResult.error,
+      });
+    }
+
     const totalCombos = US_STATES.length * AUTO_SOURCES.length;
     const idx = slot % totalCombos;
     const state = US_STATES[idx % US_STATES.length];
