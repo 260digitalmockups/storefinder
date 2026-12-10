@@ -1,4 +1,4 @@
-import { getBestApifyKey } from '@/lib/apifyRotation';
+import { getBestApifyKey, markApifyKeyExhausted } from '@/lib/apifyRotation';
 import { scrapeMarketVendors } from './directoryScraper';
 import type { VendorLead } from './types';
 import { classifyWebsite } from './usda';
@@ -81,6 +81,9 @@ export async function scoutArgentinaBatch(slot: number): Promise<{
         }
       );
       if (!res.ok) {
+        if (res.status === 402 || res.status === 403 || res.status === 429) {
+          markApifyKeyExhausted(token);
+        }
         return {
           ok: false,
           scanned: { state: target.province, source: 'AR_INSTAGRAM' },
@@ -156,6 +159,9 @@ export async function scoutArgentinaBatch(slot: number): Promise<{
     );
 
     if (!res.ok) {
+      if (res.status === 402 || res.status === 403 || res.status === 429) {
+        markApifyKeyExhausted(token);
+      }
       return {
         ok: false,
         scanned: { state: target.province, source: 'AR_GOOGLE_MAPS' },

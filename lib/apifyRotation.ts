@@ -43,6 +43,10 @@ export async function checkKeyCredits(token: string): Promise<{ valid: boolean; 
   }
 }
 
+export function markApifyKeyExhausted(token: string): void {
+  cache[token] = { key: token, remaining: 0, timestamp: Date.now() };
+}
+
 export async function getBestApifyKey(): Promise<string | null> {
   const keys = getConfiguredKeys();
   for (const key of keys) {
