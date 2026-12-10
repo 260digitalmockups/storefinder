@@ -39,27 +39,29 @@ export default function ScoutPage() {
 
   useEffect(() => {
     let active = true;
+    setLeads([]);
+    setStatusText(`Conectando con base de datos (${region})...`);
 
     // 1. Carga inmediata desde Redis
-    fetch('/api/scout')
+    fetch(`/api/scout?region=${region}`)
       .then((r) => r.json())
       .then((d: { ok?: boolean; leads?: VendorLead[] }) => {
         if (!active) return;
         if (d.ok && Array.isArray(d.leads)) {
           setLeads(d.leads);
-          setStatusText(`Auto-Scout activo • ${d.leads.length} negocios cargados`);
+          setStatusText(`Auto-Scout (${region}) activo • ${d.leads.length} negocios cargados`);
         }
       })
       .catch(() => {});
 
-    // 2. Auto-Scout continuo en segundo plano cada 15s
+    // 2. Auto-Scout continuo en segundo plano cada 30s
     const runTick = () => {
-      fetch('/api/cron/scout')
+      fetch(`/api/cron/scout?region=${region}`)
         .then((r) => r.json())
         .then((d: { ok?: boolean; scanned?: { state: string; source: string }; leads?: VendorLead[]; error?: string }) => {
           if (!active) return;
           if (d.scanned) {
-            setStatusText(`Auto-Scout activo • Último escaneo: ${d.scanned.state} (${d.scanned.source})`);
+            setStatusText(`Auto-Scout (${region}) activo • Último escaneo: ${d.scanned.state} (${d.scanned.source})`);
           }
           if (d.ok && Array.isArray(d.leads)) {
             setLeads(d.leads);
@@ -77,7 +79,7 @@ export default function ScoutPage() {
       active = false;
       clearInterval(timer);
     };
-  }, []);
+  }, [region]);
 
   const businessTypes = useMemo(() => {
     const set = new Set<string>();
